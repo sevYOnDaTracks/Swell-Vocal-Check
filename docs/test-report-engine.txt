@@ -1,0 +1,101 @@
+Swell Vocal Check engine tests
+Take: FL Studio renders LEAD VOCAL (consolidated)_17.._22, 6 files joined, 93.3 s, peak -0.22 dBFS (microphone not identified). Synthetic signals: technical checks only.
+
+[1] Base take
+  voiced 38.1 s, phrases 35, S 64, bands (dB vs mean of the 5 bands) body 11.49 lowMid 12.07 mid 0.93 presence -7.59 air -16.90, tilt -24.03
+  crest 12.25 dB, syllable var 3.69 dB, density 29.55 %, phrase spread 2.46 dB, S contrast 13.05 dB, S level -9.73 dB, S freq 6709.56 Hz, S/min 75.33, grain 7.91 dB, peak -0.22 dBFS, true peak -0.12 dBTP, flat-top runs 118
+  [PASS] the take is usable as a reference (voice detected, colour measured)
+  [PASS] all four analyses produce a value on the take
+  [PASS] no clipping declared on the untouched take (runs: 118)
+
+[2] Imported file = same measurement as the live engine
+  [PASS] WAV import analysed in the background path without error
+  [PASS] file analysis matches the live engine on every metric (worst  0.00, 24-bit file)
+
+[3] Controlled variants (difference vs the base take)
+  variant | tilt | lowMid | crest | sylVar | S contrast | grain | peak | clip verdict | S count
+  gain -6 dB | 0.00 | 0.00 | -0.00 | 0.00 | -0.00 | 0.00 | -6.00 | undetermined | 64
+  gain -12 dB | -0.01 | 0.00 | -0.00 | -0.09 | -0.00 | -0.00 | -12.00 | undetermined | 64
+  low-mid bump +6 dB @ 400 Hz | -2.91 | 2.79 | -0.36 | 0.43 | -0.02 | -0.50 | 4.40 | none | 61
+  treble shelf +4 dB @ 5 kHz | 2.05 | -0.81 | 0.17 | 0.04 | 0.70 | 0.12 | 0.72 | none | 65
+  heavier compression 8:1, thr -24 dB, 1 ms / 50 ms | -0.54 | -0.03 | -1.90 | -2.77 | 8.07 | -0.32 | -0.00 | undetermined | 70
+  accented S +8 dB | 0.08 | -0.04 | -0.09 | -0.02 | 7.24 | 0.00 | 1.38 | undetermined | 70
+  de-essed S -8 dB | -0.03 | 0.00 | 0.01 | 0.14 | -4.16 | -0.01 | 0.00 | undetermined | 42
+  soft saturation tanh, drive 4 | -0.41 | 0.03 | -5.35 | -1.18 | 3.38 | -2.40 | 0.00 | undetermined | 67
+  clipping: +9 dB into a -1 dBFS ceiling | 0.21 | -0.08 | -5.08 | -0.77 | 1.81 | -1.88 | -0.78 | likely | 65
+  [PASS] gain -6 dB: colour stable (worst band / tilt change 0.00 dB)
+  [PASS] gain -6 dB: dynamics, S and grain stable (crest -0.00, S -0.00, grain 0.00)
+  [PASS] gain -6 dB: peak follows the gain (-6.00 dB)
+  [PASS] gain -12 dB: colour stable (worst band / tilt change 0.01 dB)
+  [PASS] gain -12 dB: dynamics, S and grain stable (crest -0.00, S -0.00, grain -0.00)
+  [PASS] gain -12 dB: peak follows the gain (-12.00 dB)
+  [PASS] low-mid bump: Bas-medium up 2.79 dB, tilt -2.91 dB (darker)
+  [PASS] low-mid bump: S contrast not affected (-0.02 dB)
+  [PASS] treble shelf: tilt up 2.05 dB, Air 2.36 dB
+  [PASS] treble shelf: a brighter voice keeps its S contrast (0.70 dB)
+  [PASS] treble shelf: dynamics stable (0.17 dB)
+  [PASS] heavier compression: crest down -1.90 dB
+  [PASS] heavier compression: syllables more even (-2.77 dB) or denser (46.56 %)
+  [PASS] heavier compression: colour stable (tilt -0.54 dB)
+  [PASS] accented S: S contrast up 7.24 dB
+  [PASS] accented S: colour on vowels stable (tilt 0.08 dB)
+  [PASS] de-essed S: S contrast down -4.16 dB
+  [PASS] de-essed S: the voice is not declared darker (tilt -0.03 dB)
+  [PASS] soft saturation: flatter waveform tops on vowels (grain estimate, crest -2.40 dB)
+  [PASS] grain estimate stable on gain / EQ / S variants (worst 0.50 dB, low-mid bump +6 dB @ 400 Hz)
+  [PASS] soft saturation: not declared as clipping
+  [PASS] clipping: flat tops at one level detected (19664 runs)
+  [PASS] clipping: peak at the ceiling (-1.00 dBFS)
+  [PASS] clipping: clip events in the history (1)
+  [PASS] no clipping false positive on the 8 unclipped variants
+
+[4] Comparison with the take as single reference (judge + hysteresis, audio time)
+    ranges: tilt -25.45..-22.47, crest 11.59..13.99, S contrast 11.35..15.74, grain 7.30..8.41
+  [PASS] the take against itself: every row within (EQ within -0.70, DYN within 0.26, S within -0.76, SAT within -0.33)
+  [PASS] treble +4 dB: the EQ cursor follows towards brighter (+2.07 dB, within)
+  [PASS] treble +4 dB: S row not flagged (within)
+  [PASS] de-esser: the S cursor reacts (-1.90 dB, below)
+  [PASS] de-esser: the voice is not declared darker (EQ 0.04 dB, within)
+    advice: S plus discrets que le panel : le de-esser en fait peut-être trop.
+  [PASS] accented S: S row above (above)
+    advice: Les S dépassent régulièrement la plage du panel. Écoute la zone 5–8 kHz sur le prochain passage.
+  [PASS] volume -10 dB: tonal diagnosis stable (EQ dev -0.70 -> -0.70 dB)
+  [PASS] volume -10 dB: peak goes down (-0.22 -> -10.22 dBFS)
+  [PASS] heavier compression: DYN row denser (EQ within -0.64, DYN above 1.96, S above 8.08, SAT within 0.18)
+    advice: Les S dépassent régulièrement la plage du panel. Écoute la zone 6–9 kHz sur le prochain passage.
+  [PASS] soft saturation: SAT cursor towards grain (EQ within -0.58, DYN above 6.21, S above 3.32, SAT above 3.04)
+  [PASS] clipping: the advice names the clipped tops (Sommets écrêtés sur ce passage (1436 plateaux au même niveau). Vérifie le gain avant le dernier plugin.)
+  [PASS] looped chorus, treble +6 dB: EQ brighter than the reference (0.50 -> 3.79 dB, above)
+    advice: Air au-dessus du panel sur ces phrases. Écoute la zone 6–16 kHz.
+
+[5] Silence
+  [PASS] 10 s of digital silence: no event, no conclusion, paused
+  [PASS] 10 s of -70 dBFS noise: no colour, no S (0)
+
+[6] Technical checks (synthetic)
+  [PASS] true peak above sample peak on a 12 kHz sine (-2.42 dBFS / 0.03 dBTP)
+  [PASS] a sine near 0 dBFS is not called clipping
+
+[7] Processor
+  [PASS] mono layout accepted
+  [PASS] mono: output minus input cancels exactly (max difference 0)
+  [PASS] stereo layout accepted
+  [PASS] stereo: output minus input cancels exactly (max difference 0)
+  [PASS] double precision: output identical to input
+  [PASS] reference imported and analysed in the background (Ma reference, 1 source)
+  [PASS] no sample dropped between audio thread and analysis thread
+  [PASS] live: treble-boosted take shows EQ brighter than the reference (above)
+  [PASS] live: history filled (16 events, 1875 levels)
+  [PASS] live: S events with a measured frequency, e.g. S · 4,2 kHz · +20,1 dB vs voyelles · 75 ms — il y a 0,0 s
+  [PASS] session recall without the library file: reference and its measures restored
+  [PASS] reference file missing: kept with its measures, shown as missing
+  [PASS] panel: 3 sources, AI extraction excluded, a 4-minute file weighs as much as a 20-second one (centre 2.00)
+  [PASS] panel period shown from the years entered (2019–2021)
+  [PASS] factory panels: R&B 4 sources, Rap 5, Pop 31, Afro and Ma reference empty
+  [PASS] a panel of 31 sources uses its central 80 %, not its extremes (crest 9.94..12.94, sources 9.59..13.70)
+  [PASS] factory panels: R&B darker and with more syllable variation than Rap (tilt -15.44 vs -11.58)
+  [PASS] factory sources are not written to the library file (an update refreshes them)
+  [PASS] a factory source the user removes stays removed after reload
+  [PASS] processor starts with the R&B factory references
+
+RESULT: 66 passed, 0 failed

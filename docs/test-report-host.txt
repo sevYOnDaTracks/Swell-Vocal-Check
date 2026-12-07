@@ -1,0 +1,35 @@
+Swell Vocal Check host test
+
+VST3: ~/Library/Audio/Plug-Ins/VST3/Swell Vocal Check.vst3
+  [PASS] plug-in found in the bundle
+  [PASS] instance created 
+  [PASS] name: Swell Vocal Check
+  [PASS] stereo @ 44.1 kHz: no licence on this computer, output is silent, as it should be
+  [PASS] mono @ 44.1 kHz: no licence on this computer, output is silent, as it should be
+  [PASS] stereo @ 48.0 kHz: no licence on this computer, output is silent, as it should be
+  [PASS] mono @ 48.0 kHz: no licence on this computer, output is silent, as it should be
+  [PASS] stereo @ 96.0 kHz: no licence on this computer, output is silent, as it should be
+  [PASS] mono @ 96.0 kHz: no licence on this computer, output is silent, as it should be
+  [PASS] latency 0 samples
+  [PASS] state saved (400 bytes)
+  [PASS] state restored identically in a second instance
+  [PASS] editor opens (1040 x 585)
+  [PASS] still silent without a licence after the editor closed
+
+AudioUnit: ~/Library/Audio/Plug-Ins/Components/Swell Vocal Check.component
+  [PASS] plug-in found in the bundle
+  [PASS] instance created 
+  [PASS] name: Swell Vocal Check
+  [PASS] stereo @ 44.1 kHz: no licence on this computer, output is silent, as it should be
+  [PASS] mono @ 44.1 kHz: no licence on this computer, output is silent, as it should be
+  [PASS] stereo @ 48.0 kHz: no licence on this computer, output is silent, as it should be
+  [PASS] mono @ 48.0 kHz: no licence on this computer, output is silent, as it should be
+  [PASS] stereo @ 96.0 kHz: no licence on this computer, output is silent, as it should be
+  [PASS] mono @ 96.0 kHz: no licence on this computer, output is silent, as it should be
+  [PASS] latency 0 samples
+  [PASS] state saved (396 bytes)
+  [PASS] state restored identically in a second instance
+  [PASS] editor opens (1040 x 585)
+  [PASS] still silent without a licence after the editor closed
+
+RESULT: 28 passed, 0 failed
