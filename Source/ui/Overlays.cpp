@@ -4,12 +4,13 @@
 namespace vcui
 {
 using namespace swellui;
+using swell::tr;
 
 // ───────────────────────── base ─────────────────────────
 OverlayBase::OverlayBase()
 {
     setWantsKeyboardFocus (true);
-    close.setTooltip (utf8 ("Fermer (\xc3\x89" "chap)"));
+    close.setTooltip (tr ("Close (Esc)", "Fermer (Échap)", "Cerrar (Esc)"));
     close.onClick = [this] { if (onClose) onClose(); };
     addAndMakeVisible (close);
 }
@@ -50,38 +51,49 @@ void DetailsPanel::update (const SwellVocalCheckProcessor::UiData& d) { data = d
 
 void DetailsPanel::paint (juce::Graphics& g)
 {
-    static const char* titles[] { "EQ \xc2\xb7 COULEUR", "DYN \xc2\xb7 DYNAMIQUE", "S \xc2\xb7 SIBILANCE", "SAT \xc2\xb7 SATURATION / \xc3\x89" "CR\xc3\x8a" "TAGE" };
+    const juce::String titles[] { tr ("EQ · COLOUR", "EQ · COULEUR", "EQ · COLOR"), tr ("DYN · DYNAMICS", "DYN · DYNAMIQUE", "DYN · DINÁMICA"),
+                                  tr ("S · SIBILANCE", "S · SIBILANCE", "S · SIBILANCIA"),
+                                  tr ("SAT · SATURATION / CLIPPING", "SAT · SATURATION / ÉCRÊTAGE", "SAT · SATURACIÓN / RECORTE") };
     std::vector<Line> lines;
-    const auto u = [] (const char* s) { return utf8 (s); };
+    const juce::String less = tr ("less", "moins", "menos"), more = tr ("more", "plus", "más");
     switch (row)
     {
         case vc::rowEq:
-            lines = { { vc::mBody, u ("Corps \xc2\xb7 100\xe2\x80\x93" "250 Hz"), "dB", u ("moins"), u ("plus"), 6.f, false, 1 },
-                      { vc::mLowMid, u ("Bas-m\xc3\xa9" "dium \xc2\xb7 250\xe2\x80\x93" "700 Hz"), "dB", u ("moins"), u ("plus"), 6.f, false, 1 },
-                      { vc::mMid, u ("M\xc3\xa9" "dium \xc2\xb7 0,7\xe2\x80\x93" "2 kHz"), "dB", u ("moins"), u ("plus"), 6.f, false, 1 },
-                      { vc::mPresence, u ("Pr\xc3\xa9sence \xc2\xb7 2\xe2\x80\x93" "6 kHz"), "dB", u ("moins"), u ("plus"), 6.f, false, 1 },
-                      { vc::mAir, u ("Air \xc2\xb7 6\xe2\x80\x93" "16 kHz"), "dB", u ("moins"), u ("plus"), 6.f, false, 1 },
-                      { vc::mTilt, u ("Pente aigus / graves"), "dB", u ("sombre"), u ("brillant"), 6.f, false, 1 } };
+            lines = { { vc::mBody, tr ("Body · 100–250 Hz", "Corps · 100–250 Hz", "Cuerpo · 100–250 Hz"), "dB", less, more, 6.f, false, 1 },
+                      { vc::mLowMid, tr ("Low-mids · 250–700 Hz", "Bas-médium · 250–700 Hz", "Medios graves · 250–700 Hz"), "dB", less, more, 6.f, false, 1 },
+                      { vc::mMid, tr ("Mids · 0.7–2 kHz", "Médium · 0,7–2 kHz", "Medios · 0,7–2 kHz"), "dB", less, more, 6.f, false, 1 },
+                      { vc::mPresence, tr ("Presence · 2–6 kHz", "Présence · 2–6 kHz", "Presencia · 2–6 kHz"), "dB", less, more, 6.f, false, 1 },
+                      { vc::mAir, tr ("Air · 6–16 kHz", "Air · 6–16 kHz", "Aire · 6–16 kHz"), "dB", less, more, 6.f, false, 1 },
+                      { vc::mTilt, tr ("Treble / bass tilt", "Pente aigus / graves", "Pendiente agudos / graves"), "dB",
+                        tr ("dark", "sombre", "oscura"), tr ("bright", "brillant", "brillante"), 6.f, false, 1 } };
             break;
         case vc::rowDyn:
-            lines = { { vc::mCrest, u ("\xc3\x89" "cart cr\xc3\xaa" "te / niveau moyen"), "dB", u ("ouvert"), u ("dense"), 6.f, true, 1 },
-                      { vc::mSylVar, u ("Variation entre syllabes"), "dB", u ("r\xc3\xa9guli\xc3\xa8re"), u ("contrast\xc3\xa9" "e"), 4.f, false, 1 },
-                      { vc::mDensity, u ("Temps proche du maximum"), "%", u ("a\xc3\xa9r\xc3\xa9" "e"), u ("constante"), 30.f, false, 0 },
-                      { vc::mPhraseSpread, u ("\xc3\x89" "carts entre phrases"), "dB", u ("stables"), u ("variables"), 4.f, false, 1 } };
+            lines = { { vc::mCrest, tr ("Peak / average level gap", "Écart crête / niveau moyen", "Diferencia pico / nivel medio"), "dB",
+                        tr ("open", "ouvert", "abierta"), tr ("dense", "dense", "densa"), 6.f, true, 1 },
+                      { vc::mSylVar, tr ("Variation between syllables", "Variation entre syllabes", "Variación entre sílabas"), "dB",
+                        tr ("even", "régulière", "regular"), tr ("contrasted", "contrastée", "contrastada"), 4.f, false, 1 },
+                      { vc::mDensity, tr ("Time near the maximum", "Temps proche du maximum", "Tiempo cerca del máximo"), "%",
+                        tr ("airy", "aérée", "aireada"), tr ("constant", "constante", "constante"), 30.f, false, 0 },
+                      { vc::mPhraseSpread, tr ("Gaps between phrases", "Écarts entre phrases", "Diferencias entre frases"), "dB",
+                        tr ("steady", "stables", "estables"), tr ("variable", "variables", "variables"), 4.f, false, 1 } };
             break;
         case vc::rowSib:
-            lines = { { vc::mSibContrast, u ("S vs aigus des voyelles voisines"), "dB", u ("doux"), u ("marqu\xc3\xa9"), 10.f, false, 1 },
-                      { vc::mSibLevel, u ("S vs niveau des voyelles"), "dB", u ("bas"), u ("haut"), 10.f, false, 1 },
-                      { vc::mSibFreq, u ("Bande dominante (m\xc3\xa9" "diane mesur\xc3\xa9" "e)"), "Hz", u ("plus bas"), u ("plus haut"), 3000.f, false, 0 },
-                      { vc::mSibRate, u ("S par minute de voix"), "/min", u ("moins"), u ("plus"), 40.f, false, 0 } };
+            lines = { { vc::mSibContrast, tr ("S vs treble of nearby vowels", "S vs aigus des voyelles voisines", "S vs agudos de las vocales cercanas"), "dB",
+                        tr ("soft", "doux", "suave"), tr ("harsh", "marqué", "marcada"), 10.f, false, 1 },
+                      { vc::mSibLevel, tr ("S vs vowel level", "S vs niveau des voyelles", "S vs nivel de las vocales"), "dB",
+                        tr ("low", "bas", "bajo"), tr ("high", "haut", "alto"), 10.f, false, 1 },
+                      { vc::mSibFreq, tr ("Dominant band (measured median)", "Bande dominante (médiane mesurée)", "Banda dominante (mediana medida)"), "Hz",
+                        tr ("lower", "plus bas", "más bajo"), tr ("higher", "plus haut", "más alto"), 3000.f, false, 0 },
+                      { vc::mSibRate, tr ("S per minute of voice", "S par minute de voix", "S por minuto de voz"), "/min", less, more, 40.f, false, 0 } };
             break;
         case vc::rowSat:
         default:
-            lines = { { vc::mGrain, u ("Grain estim\xc3\xa9 \xc2\xb7 cr\xc3\xaa" "te de l'onde sur voyelles"), "dB", u ("propre"), u ("grain"), 4.f, true, 1 } };
+            lines = { { vc::mGrain, tr ("Estimated grit · waveform crest on vowels", "Grain estimé · crête de l'onde sur voyelles", "Grano estimado · cresta de la onda en vocales"), "dB",
+                        tr ("clean", "propre", "limpio"), tr ("grit", "grain", "grano"), 4.f, true, 1 } };
             break;
     }
 
-    paintFrame (g, utf8 (titles[(int) row]), juce::String());
+    paintFrame (g, titles[(int) row], juce::String());
     const auto& snap = data.snap;
     float y = 50.f;
     for (auto& l : lines)
@@ -94,8 +106,9 @@ void DetailsPanel::paint (juce::Graphics& g)
         v.state = ! (v.hasRef && v.ready) ? vc::RowView::unknown : (v.dev > v.hi ? vc::RowView::above : (v.dev < v.lo ? vc::RowView::below : vc::RowView::within));
         text1 (g, l.name, { 20.f, y + 4.f, 260.f, 20.f }, font (13.5f), text, juce::Justification::centredLeft);
         drawTrack (g, { 290.f, y, 380.f, 40.f }, v, snap.paused, l.left, l.right, 12.f);
-        juce::String val = v.ready ? utf8 ("Ma voix ") + unitText (x, l.unit, l.decimals) : utf8 ("Ma voix : en attente");
-        juce::String ref = r.valid ? utf8 ("Panel ") + unitText (r.lo, l.unit, l.decimals) + utf8 (" \xc3\xa0 ") + unitText (r.hi, l.unit, l.decimals) : utf8 ("Pas de r\xc3\xa9" "f\xc3\xa9rence");
+        juce::String val = v.ready ? tr ("My voice ", "Ma voix ", "Mi voz ") + unitText (x, l.unit, l.decimals) : tr ("My voice: waiting", "Ma voix : en attente", "Mi voz: en espera");
+        juce::String ref = r.valid ? "Panel " + unitText (r.lo, l.unit, l.decimals) + tr (" to ", " à ", " a ") + unitText (r.hi, l.unit, l.decimals)
+                                   : tr ("No reference", "Pas de référence", "Sin referencia");
         text1 (g, val, { 700.f, y + 2.f, 270.f, 18.f }, font (13.f), v.state == vc::RowView::within || ! r.valid ? text : stateColour (v.state), juce::Justification::centredLeft);
         text1 (g, ref, { 700.f, y + 20.f, 270.f, 16.f }, font (12.f), textDim, juce::Justification::centredLeft);
         y += 40.f;
@@ -104,28 +117,44 @@ void DetailsPanel::paint (juce::Graphics& g)
     if (row == vc::rowSat)
     {
         // absolute levels on the original signal, before any comparison of timbres
-        const char* clipWord[] { "aucun indice", "ind\xc3\xa9termin\xc3\xa9 (plateaux isol\xc3\xa9s)", "probable (plateaux r\xc3\xa9p\xc3\xa9t\xc3\xa9s au m\xc3\xaame niveau)" };
+        const juce::String clipWord[] { tr ("no sign", "aucun indice", "ningún indicio"),
+                                        tr ("undetermined (isolated flat runs)", "indéterminé (plateaux isolés)", "indeterminado (mesetas aisladas)"),
+                                        tr ("likely (repeated flat runs at the same level)", "probable (plateaux répétés au même niveau)", "probable (mesetas repetidas al mismo nivel)") };
         const auto pk = [] (float db) { return db < -140 ? utf8 ("\xe2\x80\x94") : vc::fmt (db, 1); };
-        const juce::String l1 = utf8 ("Cr\xc3\xaa" "te (3 s) ") + pk (snap.peakHoldDb) + utf8 (" dBFS \xc2\xb7 true peak ") + pk (snap.truePeakHoldDb)
-                                + utf8 (" dBTP \xc2\xb7 maximum ") + pk (snap.peakMaxDb) + " dBFS";
-        const juce::String l2 = utf8 ("\xc3\x89" "cr\xc3\xaa" "tage : ") + utf8 (clipWord[(int) snap.clip]) + (snap.clipRuns > 0 ? utf8 (" \xc2\xb7 ") + juce::String (snap.clipRuns) + utf8 (" plateau(x) sur 4 s") : juce::String());
+        const juce::String l1 = tr ("Peak (3 s) ", "Crête (3 s) ", "Pico (3 s) ") + pk (snap.peakHoldDb) + utf8 (" dBFS \xc2\xb7 true peak ") + pk (snap.truePeakHoldDb)
+                                + tr (" dBTP · maximum ", " dBTP · maximum ", " dBTP · máximo ") + pk (snap.peakMaxDb) + " dBFS";
+        const juce::String l2 = tr ("Clipping: ", "Écrêtage : ", "Recorte: ") + clipWord[(int) snap.clip]
+                                + (snap.clipRuns > 0 ? utf8 (" \xc2\xb7 ") + juce::String (snap.clipRuns) + tr (" flat run(s) in 4 s", " plateau(x) sur 4 s", " meseta(s) en 4 s") : juce::String());
         text1 (g, l1, { 20.f, y + 6.f, 940.f, 20.f }, font (13.5f), snap.peakHoldDb > -1.f ? caution : text, juce::Justification::centredLeft);
         text1 (g, l2, { 20.f, y + 30.f, 940.f, 20.f }, font (13.5f), snap.clip == vc::Snapshot::clipLikely ? danger : text, juce::Justification::centredLeft);
-        text1 (g, utf8 ("Une cr\xc3\xaa" "te proche de 0 dBFS ne prouve pas une distorsion, et une voix rauque peut avoir un spectre riche : le grain reste une estimation."),
+        text1 (g, tr ("A peak near 0 dBFS does not prove distortion, and a husky voice can have a rich spectrum: grit remains an estimate.",
+                      "Une crête proche de 0 dBFS ne prouve pas une distorsion, et une voix rauque peut avoir un spectre riche : le grain reste une estimation.",
+                      "Un pico cerca de 0 dBFS no prueba una distorsión, y una voz ronca puede tener un espectro rico: el grano sigue siendo una estimación."),
                { 20.f, y + 58.f, 940.f, 18.f }, font (12.5f), textDim, juce::Justification::centredLeft);
     }
     if (row == vc::rowSib)
-        text1 (g, utf8 ("Les fr\xc3\xa9quences affich\xc3\xa9" "es sont mesur\xc3\xa9" "es sur tes S. Une voix brillante peut rester dans la plage : le S est compar\xc3\xa9 aux aigus des voyelles voisines."),
+        text1 (g, tr ("The frequencies shown are measured on your S sounds. A bright voice can stay in range: each S is compared with the treble of nearby vowels.",
+                      "Les fréquences affichées sont mesurées sur tes S. Une voix brillante peut rester dans la plage : le S est comparé aux aigus des voyelles voisines.",
+                      "Las frecuencias mostradas se miden en tus S. Una voz brillante puede seguir en el rango: la S se compara con los agudos de las vocales cercanas."),
                { 20.f, y + 4.f, 940.f, 18.f }, font (12.5f), textDim, juce::Justification::centredLeft);
     if (row == vc::rowDyn)
-        text1 (g, utf8 ("R\xc3\xa9sultat observ\xc3\xa9 en sortie de ta cha\xc3\xae" "ne : le ratio, le seuil et la r\xc3\xa9" "duction de gain du compresseur restent inconnus."),
+        text1 (g, tr ("Result observed at the output of your chain: the compressor's ratio, threshold and gain reduction remain unknown.",
+                      "Résultat observé en sortie de ta chaîne : le ratio, le seuil et la réduction de gain du compresseur restent inconnus.",
+                      "Resultado observado a la salida de tu cadena: el ratio, el umbral y la reducción de ganancia del compresor siguen siendo desconocidos."),
                { 20.f, y + 4.f, 940.f, 18.f }, font (12.5f), textDim, juce::Justification::centredLeft);
 
     juce::String info;
-    if (data.sources == 0) info = utf8 ("Aucune r\xc3\xa9" "f\xc3\xa9rence analys\xc3\xa9" "e dans ce panel : ajoute une lead mix\xc3\xa9" "e (bouton Importer ou glisser-d\xc3\xa9poser).");
-    else info = utf8 ("Panel \xc2\xab ") + data.panelName + utf8 (" \xc2\xbb \xe2\x80\x94 ") + juce::String (data.sources) + (data.sources > 1 ? " sources" : " source")
-                + (data.sources == 1 ? utf8 (" \xc2\xb7 plage = variation observ\xc3\xa9" "e d'une phrase \xc3\xa0 l'autre dans la r\xc3\xa9" "f\xc3\xa9rence")
-                                     : utf8 (" \xc2\xb7 plage = \xc3\xa9" "cart observ\xc3\xa9 entre les sources et dans les prises"));
+    if (data.sources == 0) info = tr ("No analysed reference in this panel: add a mixed lead (Import button or drag and drop).",
+                                      "Aucune référence analysée dans ce panel : ajoute une lead mixée (bouton Importer ou glisser-déposer).",
+                                      "Ninguna referencia analizada en este panel: añade una lead mezclada (botón Importar o arrastrar y soltar).");
+    else info = tr ("Panel “", "Panel « ", "Panel «") + data.panelName + tr ("” — ", " » — ", "» — ") + juce::String (data.sources)
+                + (data.sources > 1 ? tr (" sources", " sources", " fuentes") : tr (" source", " source", " fuente"))
+                + (data.sources == 1 ? tr (" · range = variation seen from one phrase to the next in the reference",
+                                           " · plage = variation observée d'une phrase à l'autre dans la référence",
+                                           " · rango = variación observada de una frase a otra en la referencia")
+                                     : tr (" · range = spread seen across sources and within takes",
+                                           " · plage = écart observé entre les sources et dans les prises",
+                                           " · rango = diferencia observada entre las fuentes y dentro de las tomas"));
     if (data.period.isNotEmpty()) info << utf8 (" \xc2\xb7 ") << data.period;
     text1 (g, info, { 20.f, (float) getHeight() - 30.f, 940.f, 18.f }, font (12.5f), textDim, juce::Justification::centredLeft);
 }
@@ -159,22 +188,27 @@ LibraryPanel::LibraryPanel (SwellVocalCheckProcessor& p) : proc (p)
     list.setColour (juce::ListBox::backgroundColourId, plotBottom);
     list.setColour (juce::ListBox::outlineColourId, juce::Colours::white.withAlpha (.1f));
     list.setOutlineThickness (1);
-    list.setTooltip (utf8 ("Sources du panel. Chaque source compte pour une voix, quelle que soit sa dur\xc3\xa9" "e."));
+    list.setTooltip (tr ("Panel sources. Each source counts as one voice, whatever its length.",
+                         "Sources du panel. Chaque source compte pour une voix, quelle que soit sa durée.",
+                         "Fuentes del panel. Cada fuente cuenta como una voz, sea cual sea su duración."));
     addAndMakeVisible (list);
 
-    styleEditor (genre, utf8 ("Genre (R&B, afro, rap...)"));
-    styleEditor (intent, utf8 ("Intention : lead intime, m\xc3\xa9lodique, dense..."));
-    styleEditor (artist, utf8 ("Artiste ou session"));
-    styleEditor (year, utf8 ("Ann\xc3\xa9" "e de la session ou de la sortie"));
-    styleEditor (provenance, utf8 ("Provenance : studio, ing\xc3\xa9nieur, pack, export de session..."));
+    styleEditor (genre, tr ("Genre (R&B, afro, rap...)", "Genre (R&B, afro, rap...)", "Género (R&B, afro, rap...)"));
+    styleEditor (intent, tr ("Intent: intimate, melodic, dense lead...", "Intention : lead intime, mélodique, dense...", "Intención: lead íntima, melódica, densa..."));
+    styleEditor (artist, tr ("Artist or session", "Artiste ou session", "Artista o sesión"));
+    styleEditor (year, tr ("Year of the session or release", "Année de la session ou de la sortie", "Año de la sesión o del lanzamiento"));
+    styleEditor (provenance, tr ("Provenance: studio, engineer, pack, session export...", "Provenance : studio, ingénieur, pack, export de session...",
+                                 "Procedencia: estudio, ingeniero, pack, exportación de sesión..."));
     year.setInputRestrictions (4, "0123456789");
-    origin.addItem (utf8 ("Lead export\xc3\xa9" "e s\xc3\xa9par\xc3\xa9ment (session)"), 1);
-    origin.addItem (utf8 ("Bounce de lead mix\xc3\xa9" "e"), 2);
-    origin.addItem (utf8 ("Extraite d'un morceau par IA (exclue)"), 3);
-    origin.setTooltip (utf8 ("Origine du fichier. Les voix extraites d'un morceau par IA ne comptent jamais dans un panel."));
-    reverb.setTooltip (utf8 ("Cette lead contient de la reverb"));
-    delay.setTooltip (utf8 ("Cette lead contient du delay"));
-    doubles.setTooltip (utf8 ("Cette lead contient des doublages"));
+    origin.addItem (tr ("Lead exported separately (session)", "Lead exportée séparément (session)", "Lead exportada por separado (sesión)"), 1);
+    origin.addItem (tr ("Mixed lead bounce", "Bounce de lead mixée", "Bounce de lead mezclada"), 2);
+    origin.addItem (tr ("AI-extracted from a song (excluded)", "Extraite d'un morceau par IA (exclue)", "Extraída de una canción por IA (excluida)"), 3);
+    origin.setTooltip (tr ("Origin of the file. Vocals extracted from a song by AI never count in a panel.",
+                           "Origine du fichier. Les voix extraites d'un morceau par IA ne comptent jamais dans un panel.",
+                           "Origen del archivo. Las voces extraídas de una canción por IA nunca cuentan en un panel."));
+    reverb.setTooltip (tr ("This lead contains reverb", "Cette lead contient de la reverb", "Esta lead contiene reverb"));
+    delay.setTooltip (tr ("This lead contains delay", "Cette lead contient du delay", "Esta lead contiene delay"));
+    doubles.setTooltip (tr ("This lead contains doubles", "Cette lead contient des doublages", "Esta lead contiene dobles"));
     for (auto* e : { &genre, &intent, &artist, &year, &provenance })
     {
         e->onTextChange = [this] { commitForm(); };
@@ -190,11 +224,17 @@ LibraryPanel::LibraryPanel (SwellVocalCheckProcessor& p) : proc (p)
     }
 
     add.setName ("Primary");
-    add.setTooltip (utf8 ("Ajouter des leads WAV ou AIFF \xc3\xa0 ce panel (analyse en arri\xc3\xa8re-plan). Tu peux aussi glisser les fichiers sur la fen\xc3\xaatre."));
-    remove.setTooltip (utf8 ("Retirer la source s\xc3\xa9lectionn\xc3\xa9" "e du panel (le fichier n'est pas supprim\xc3\xa9)."));
-    newPanel.setTooltip (utf8 ("Cr\xc3\xa9" "er un panel vide (un genre, une intention)."));
-    rename.setTooltip (utf8 ("Renommer ce panel."));
-    deletePanel.setTooltip (utf8 ("Supprimer ce panel (les cinq panels de d\xc3\xa9part restent)."));
+    add.setTooltip (tr ("Add WAV or AIFF leads to this panel (analysed in the background). You can also drop the files onto the window.",
+                        "Ajouter des leads WAV ou AIFF à ce panel (analyse en arrière-plan). Tu peux aussi glisser les fichiers sur la fenêtre.",
+                        "Añade leads WAV o AIFF a este panel (análisis en segundo plano). También puedes arrastrar los archivos a la ventana."));
+    remove.setTooltip (tr ("Remove the selected source from the panel (the file is not deleted).",
+                           "Retirer la source sélectionnée du panel (le fichier n'est pas supprimé).",
+                           "Quita la fuente seleccionada del panel (el archivo no se elimina)."));
+    newPanel.setTooltip (tr ("Create an empty panel (one genre, one intent).", "Créer un panel vide (un genre, une intention).",
+                             "Crea un panel vacío (un género, una intención)."));
+    rename.setTooltip (tr ("Rename this panel.", "Renommer ce panel.", "Renombra este panel."));
+    deletePanel.setTooltip (tr ("Delete this panel (the five starting panels stay).", "Supprimer ce panel (les cinq panels de départ restent).",
+                                "Elimina este panel (los cinco paneles iniciales se mantienen)."));
     add.onClick = [this] { chooseFiles(); };
     remove.onClick = [this]
     {
@@ -260,15 +300,15 @@ void LibraryPanel::paintListBoxItem (int r, juce::Graphics& g, int w, int h, boo
     text1 (g, s.name, { 12.f, 4.f, (float) w - 24.f, 20.f }, font (13.5f), text, juce::Justification::centredLeft);
     juce::String st; juce::Colour c = textDim;
     using S = vc::Source::Status;
-    if (s.status == S::analysing || s.status == S::pending) { st = utf8 ("Analyse en cours\xe2\x80\xa6 ") + juce::String (juce::roundToInt (s.progress * 100)) + " %"; c = cyan; }
-    else if (s.status == S::failed) { st = utf8 ("\xc3\x89" "chec : ") + s.error; c = danger; }
+    if (s.status == S::analysing || s.status == S::pending) { st = tr ("Analysing… ", "Analyse en cours… ", "Analizando… ") + juce::String (juce::roundToInt (s.progress * 100)) + " %"; c = cyan; }
+    else if (s.status == S::failed) { st = tr ("Failed: ", "Échec : ", "Error: ") + vc::errorText (s.error); c = danger; }
     else
     {
-        st = durationText (s.summary.durationSec) + utf8 (" \xc2\xb7 ") + durationText (s.summary.voicedSec) + utf8 (" de voix \xc2\xb7 ") + juce::String (s.summary.sibilants) + " S";
+        st = durationText (s.summary.durationSec) + utf8 (" \xc2\xb7 ") + durationText (s.summary.voicedSec) + tr (" of voice · ", " de voix · ", " de voz · ") + juce::String (s.summary.sibilants) + " S";
         if (s.meta.year.isNotEmpty()) st << utf8 (" \xc2\xb7 ") << s.meta.year;
-        if (s.meta.origin == vc::Origin::aiExtraction) { st = utf8 ("Extraction IA : exclue du panel"); c = caution; }
-        else if (vc::Library::isFactorySource (s.id)) st << utf8 (" \xc2\xb7 r\xc3\xa9" "f\xc3\xa9rence Swell (mesures int\xc3\xa9gr\xc3\xa9" "es)");
-        else if (s.fileMissing()) { st << utf8 (" \xc2\xb7 fichier introuvable (mesures conserv\xc3\xa9" "es)"); c = caution; }
+        if (s.meta.origin == vc::Origin::aiExtraction) { st = tr ("AI extraction: excluded from the panel", "Extraction IA : exclue du panel", "Extracción IA: excluida del panel"); c = caution; }
+        else if (vc::Library::isFactorySource (s.id)) st << tr (" · Swell reference (built-in measurements)", " · référence Swell (mesures intégrées)", " · referencia Swell (mediciones integradas)");
+        else if (s.fileMissing()) { st << tr (" · file not found (measurements kept)", " · fichier introuvable (mesures conservées)", " · archivo no encontrado (mediciones conservadas)"); c = caution; }
     }
     text1 (g, st, { 12.f, 23.f, (float) w - 24.f, 16.f }, font (12.f), c, juce::Justification::centredLeft);
     if (s.status == S::analysing)
@@ -313,7 +353,7 @@ void LibraryPanel::commitForm()
 
 void LibraryPanel::chooseFiles()
 {
-    chooser = std::make_unique<juce::FileChooser> (utf8 ("Leads de r\xc3\xa9" "f\xc3\xa9rence (WAV, AIFF)"), juce::File(), "*.wav;*.wave;*.aif;*.aiff;*.aifc");
+    chooser = std::make_unique<juce::FileChooser> (tr ("Reference leads (WAV, AIFF)", "Leads de référence (WAV, AIFF)", "Leads de referencia (WAV, AIFF)"), juce::File(), "*.wav;*.wave;*.aif;*.aiff;*.aifc");
     chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles | juce::FileBrowserComponent::canSelectMultipleItems,
                           [safe = juce::Component::SafePointer<LibraryPanel> (this)] (const juce::FileChooser& fc)
                           {
@@ -323,12 +363,12 @@ void LibraryPanel::chooseFiles()
 
 void LibraryPanel::askName (bool create)
 {
-    auto* w = new juce::AlertWindow (create ? utf8 ("Nouveau panel") : utf8 ("Renommer le panel"),
-                                     utf8 ("Exemple : R&B \xc2\xb7 Lead a\xc3\xa9rienne"), juce::MessageBoxIconType::NoIcon, this);
+    auto* w = new juce::AlertWindow (create ? tr ("New panel", "Nouveau panel", "Nuevo panel") : tr ("Rename panel", "Renommer le panel", "Renombrar panel"),
+                                     tr ("Example: R&B · Airy lead", "Exemple : R&B · Lead aérienne", "Ejemplo: R&B · Lead aérea"), juce::MessageBoxIconType::NoIcon, this);
     auto* pn = proc.currentPanel();
     w->addTextEditor ("name", create || pn == nullptr ? juce::String() : pn->name);
     w->addButton ("OK", 1, juce::KeyPress (juce::KeyPress::returnKey));
-    w->addButton (utf8 ("Annuler"), 0, juce::KeyPress (juce::KeyPress::escapeKey));
+    w->addButton (tr ("Cancel", "Annuler", "Cancelar"), 0, juce::KeyPress (juce::KeyPress::escapeKey));
     w->enterModalState (true, juce::ModalCallbackFunction::create ([safe = juce::Component::SafePointer<LibraryPanel> (this), w, create] (int r)
     {
         if (safe == nullptr || r != 1) return;
@@ -344,20 +384,29 @@ void LibraryPanel::paint (juce::Graphics& g)
     if (pn != nullptr)
     {
         const int n = pn->usableCount();
-        sub = n == 0 ? utf8 ("Aucune source analys\xc3\xa9" "e") : juce::String (n) + (n > 1 ? utf8 (" sources utilis\xc3\xa9" "es") : utf8 (" source utilis\xc3\xa9" "e"));
+        sub = n == 0 ? tr ("No analysed source", "Aucune source analysée", "Ninguna fuente analizada")
+                     : juce::String (n) + (n > 1 ? tr (" sources used", " sources utilisées", " fuentes usadas") : tr (" source used", " source utilisée", " fuente usada"));
         if (pn->period().isNotEmpty()) sub << utf8 (" \xc2\xb7 ") << pn->period();
-        if (n > 0) sub << utf8 (" \xc2\xb7 ") << durationText (pn->usableSeconds()) << utf8 (" au total, chaque source p\xc3\xa8se autant");
+        if (n > 0) sub << utf8 (" \xc2\xb7 ") << durationText (pn->usableSeconds()) << tr (" in total, each source weighs the same", " au total, chaque source pèse autant", " en total, cada fuente pesa lo mismo");
     }
-    paintFrame (g, utf8 ("R\xc3\x89" "F\xc3\x89" "RENCES \xc2\xb7 ") + (pn != nullptr ? pn->name : juce::String()), sub);
+    paintFrame (g, tr ("REFERENCES · ", "RÉFÉRENCES · ", "REFERENCIAS · ") + (pn != nullptr ? pn->name : juce::String()), sub);
     if (getNumRows() == 0)
-        text1 (g, utf8 ("Ajouter une r\xc3\xa9" "f\xc3\xa9rence : glisse un WAV ou un AIFF de lead mix\xc3\xa9" "e ici."), list.getBounds().toFloat(), font (13.5f), textDim);
+        text1 (g, tr ("Add a reference: drop a WAV or AIFF of a mixed lead here.", "Ajouter une référence : glisse un WAV ou un AIFF de lead mixée ici.",
+                      "Añade una referencia: arrastra aquí un WAV o AIFF de una lead mezclada."), list.getBounds().toFloat(), font (13.5f), textDim);
     const int fx = 610;
-    const char* labels[] { "Genre", "Intention", "Artiste / session", "Ann\xc3\xa9" "e", "Provenance", "Origine", "Contient" };
+    const juce::StringArray labels = tr ({ { "Genre", "Genre", "Género" }, { "Intent", "Intention", "Intención" },
+                                           { "Artist / session", "Artiste / session", "Artista / sesión" }, { "Year", "Année", "Año" },
+                                           { "Provenance", "Provenance", "Procedencia" }, { "Origin", "Origine", "Origen" },
+                                           { "Contains", "Contient", "Contiene" } });
     for (int i = 0; i < 7; ++i)
-        text1 (g, utf8 (labels[i]), { (float) fx - 106.f, 64.f + 36.f * (float) i + (i == 6 ? 2.f : 0.f), 98.f, 28.f }, font (12.5f), textDim, juce::Justification::centredRight);
-    text1 (g, utf8 ("Id\xc3\xa9" "al : leads studio export\xc3\xa9" "es s\xc3\xa9par\xc3\xa9ment, apr\xc3\xa8s EQ, compression, de-essing et saturation, backs et retours d'effets s\xc3\xa9par\xc3\xa9s."),
+        text1 (g, labels[i], { (float) fx - 106.f, 64.f + 36.f * (float) i + (i == 6 ? 2.f : 0.f), 98.f, 28.f }, font (12.5f), textDim, juce::Justification::centredRight);
+    text1 (g, tr ("Ideal: studio leads exported separately, after EQ, compression, de-essing and saturation, with backing vocals and effect returns kept apart.",
+                  "Idéal : leads studio exportées séparément, après EQ, compression, de-essing et saturation, backs et retours d'effets séparés.",
+                  "Ideal: leads de estudio exportadas por separado, tras EQ, compresión, de-essing y saturación, con coros y retornos de efectos aparte."),
            { 20.f, 450.f, (float) getWidth() - 40.f, 18.f }, font (12.5f), textDim, juce::Justification::centredLeft);
-    text1 (g, utf8 ("Les plages d'un panel viennent uniquement des fichiers analys\xc3\xa9s ici. Une voix extraite par IA ne compte jamais."),
+    text1 (g, tr ("A panel's ranges come only from the files analysed here. An AI-extracted vocal never counts.",
+                  "Les plages d'un panel viennent uniquement des fichiers analysés ici. Une voix extraite par IA ne compte jamais.",
+                  "Los rangos de un panel provienen solo de los archivos analizados aquí. Una voz extraída por IA nunca cuenta."),
            { 20.f, 470.f, (float) getWidth() - 40.f, 18.f }, font (12.5f), textFaint, juce::Justification::centredLeft);
 }
 }

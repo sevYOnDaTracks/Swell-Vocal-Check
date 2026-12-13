@@ -1,4 +1,5 @@
 #include "History.h"
+#include "SwellLang.h"
 
 namespace vcui
 {
@@ -39,22 +40,23 @@ juce::String HistoryComponent::describe (const vc::Event& e, double age)
     {
         const int m = (int) (e.hostSeconds / 60.0);
         const double s = e.hostSeconds - 60.0 * m;
-        when = utf8 ("\xc3\xa0 ") + juce::String (m) + ":" + (s < 10 ? "0" : "") + vc::fmt ((float) s, 1);
+        when = swell::tr ("at ", "à ", "en ") + juce::String (m) + ":" + (s < 10 ? "0" : "") + vc::fmt ((float) s, 1);
     }
-    else when = utf8 ("il y a ") + vc::fmt ((float) age, 1) + " s";
+    else when = swell::tr ("", "il y a ", "hace ") + vc::fmt ((float) age, 1) + swell::tr (" s ago", " s", " s");
     switch (e.type)
     {
         case vc::Event::sibilant:
             return "S " + utf8 ("\xc2\xb7 ") + vc::fmt (e.freqHz / 1000.f, 1) + utf8 (" kHz \xc2\xb7 ") + vc::fmt (e.value, 1, true)
-                   + utf8 (" dB vs voyelles \xc2\xb7 ") + juce::String (juce::roundToInt (e.durationMs)) + utf8 (" ms \xe2\x80\x94 ") + when;
+                   + swell::tr (" dB vs vowels · ", " dB vs voyelles · ", " dB vs vocales · ") + juce::String (juce::roundToInt (e.durationMs)) + utf8 (" ms \xe2\x80\x94 ") + when;
         case vc::Event::peak:
-            return utf8 ("Cr\xc3\xaa" "te ") + vc::fmt (e.value, 1) + utf8 (" dBFS \xc2\xb7 true peak ") + vc::fmt (e.extra, 1) + utf8 (" dBTP \xe2\x80\x94 ") + when;
+            return swell::tr ("Peak ", "Crête ", "Pico ") + vc::fmt (e.value, 1) + utf8 (" dBFS \xc2\xb7 true peak ") + vc::fmt (e.extra, 1) + utf8 (" dBTP \xe2\x80\x94 ") + when;
         case vc::Event::clip:
-            return utf8 ("Plateaux d'\xc3\xa9" "cr\xc3\xaa" "tage : ") + juce::String (juce::roundToInt (e.value)) + utf8 (" \xc3\xa0 ") + vc::fmt (e.extra, 2)
+            return swell::tr ("Clipping flat runs: ", "Plateaux d'écrêtage : ", "Mesetas de recorte: ") + juce::String (juce::roundToInt (e.value)) + swell::tr (" at ", " à ", " a ") + vc::fmt (e.extra, 2)
                    + utf8 (" dBFS \xe2\x80\x94 ") + when;
         case vc::Event::isolatedPeak:
         default:
-            return utf8 ("Pointe isol\xc3\xa9" "e : ") + vc::fmt (e.value, 1, true) + utf8 (" dB au-dessus des cr\xc3\xaa" "tes habituelles \xe2\x80\x94 ") + when;
+            return swell::tr ("Isolated peak: ", "Pointe isolée : ", "Pico aislado: ") + vc::fmt (e.value, 1, true)
+                   + swell::tr (" dB above the usual peaks — ", " dB au-dessus des crêtes habituelles — ", " dB por encima de los picos habituales — ") + when;
     }
 }
 
@@ -74,7 +76,7 @@ void HistoryComponent::paint (juce::Graphics& g)
     {
         const float x = a.getRight() - (float) s / (float) windowSec * a.getWidth();
         g.setColour (juce::Colours::white.withAlpha (.05f)); g.drawVerticalLine (juce::roundToInt (x), a.getY(), a.getBottom());
-        if (s == 0) text1 (g, utf8 ("maintenant"), { x - 90.f, a.getBottom() + 3.f, 90.f, 16.f }, font (11.5f), textFaint, juce::Justification::centredRight);
+        if (s == 0) text1 (g, swell::tr ("now", "maintenant", "ahora"), { x - 90.f, a.getBottom() + 3.f, 90.f, 16.f }, font (11.5f), textFaint, juce::Justification::centredRight);
         else if (s == (int) windowSec) text1 (g, utf8 ("\xe2\x88\x92") + juce::String (s) + " s", { x, a.getBottom() + 3.f, 80.f, 16.f }, font (11.5f), textFaint, juce::Justification::centredLeft);
         else text1 (g, utf8 ("\xe2\x88\x92") + juce::String (s) + " s", { x - 40.f, a.getBottom() + 3.f, 80.f, 16.f }, font (11.5f), textFaint);
     }
@@ -135,7 +137,8 @@ void HistoryComponent::paint (juce::Graphics& g)
     }
 
     if (events.empty() && levels.empty())
-        text1 (g, utf8 ("Lance la lecture : les S, cr\xc3\xaa" "tes et pointes s'afficheront ici."), a, font (13.f), textFaint);
+        text1 (g, swell::tr ("Start playback: S sounds, peaks and spikes will show here.", "Lance la lecture : les S, crêtes et pointes s'afficheront ici.",
+                             "Inicia la reproducción: las S, los picos y las puntas aparecerán aquí."), a, font (13.f), textFaint);
 
     // hover bubble next to the event
     if (hovered >= 0)

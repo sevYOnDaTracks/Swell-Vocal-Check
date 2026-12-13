@@ -47,7 +47,7 @@ private:
     float scale = 1.0f;
 
     PanelBox panelBox;
-    juce::TextButton prev, next, importButton { "Importer" }, gear, zoom;
+    juce::TextButton prev, next, importButton, gear, zoom;
     std::array<std::unique_ptr<vcui::RowComponent>, vc::numRows> rows;
     vcui::HistoryComponent history;
     vcui::DetailsPanel details;

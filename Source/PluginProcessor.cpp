@@ -1,5 +1,6 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
+#include "SwellLang.h"
 #include <deque>
 
 namespace
@@ -397,7 +398,7 @@ void SwellVocalCheckProcessor::updateMeta (const juce::String& sourceId, const v
 
 juce::String SwellVocalCheckProcessor::newPanel (const juce::String& name)
 {
-    vc::Panel p; p.id = vc::newId(); p.name = name.trim().isEmpty() ? juce::String::fromUTF8 ("Nouveau panel") : name.trim();
+    vc::Panel p; p.id = vc::newId(); p.name = name.trim().isEmpty() ? swell::tr ("New panel", "Nouveau panel", "Nuevo panel") : name.trim();
     library.panels.push_back (p);
     selectedPanel = p.id;
     libraryChanged (true);

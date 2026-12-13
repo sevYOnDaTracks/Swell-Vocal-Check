@@ -27,7 +27,7 @@ struct Verdict
     std::array<Range, numMetrics> ranges;   // copy of the panel ranges used
 };
 
-juce::String fmt (float v, int decimals = 1, bool sign = false);   // French decimal comma
+juce::String fmt (float v, int decimals = 1, bool sign = false);   // decimal comma in French and Spanish, point in English
 juce::String u8 (const char*);
 
 class Judge

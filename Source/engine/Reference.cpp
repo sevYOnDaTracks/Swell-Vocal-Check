@@ -1,6 +1,7 @@
 #include "Reference.h"
 #include <juce_audio_formats/juce_audio_formats.h>
 #include <algorithm>
+#include "SwellLang.h"
 
 #include "FactoryPanels.inc"
 
@@ -175,6 +176,29 @@ Panel panelFromTree (const juce::ValueTree& t)
 
 namespace
 {
+// The factory references are written in French in the embedded XML. Their names and provenance are display
+// text only (factory sources are never saved), so the French words are swapped for the interface language here.
+juce::String localiseFactoryText (juce::String t)
+{
+    if (swell::language() == swell::Lang::fr) return t;
+    struct Words { const char* fr; const char* en; const char* es; };
+    static const Words words[] {
+        { "lead seule sans r\xc3\xa9verbe", "solo lead without reverb", "lead sola sin reverb" },
+        { "lead seule", "solo lead", "lead sola" },
+        { "lead s\xc3\xa8" "che", "dry lead", "lead seca" },
+        { "voix s\xc3\xa8" "che", "dry vocal", "voz seca" },
+        { "couplet et refrain secs", "dry verse and chorus", "estrofa y estribillo secos" },
+        { "couplets secs", "dry verses", "estrofas secas" },
+        { "hooks trait\xc3\xa9s", "processed hooks", "hooks procesados" },
+        { "hooks lents", "slow hooks", "hooks lentos" },
+        { "phrases rap", "rap phrases", "frases de rap" },
+    };
+    const bool es = swell::language() == swell::Lang::es;
+    for (auto& w : words)
+        t = t.replace (juce::String::fromUTF8 (w.fr), juce::String::fromUTF8 (es ? w.es : w.en));
+    return t;
+}
+
 // factory sources per panel id, parsed once from the embedded XML
 const std::vector<Panel>& factoryPanels()
 {
@@ -186,6 +210,8 @@ const std::vector<Panel>& factoryPanels()
         if (auto xml = juce::parseXML (x))
             for (auto c : juce::ValueTree::fromXml (*xml))
                 if (c.hasType (tPanel)) out.push_back (panelFromTree (c));
+        for (auto& p : out)
+            for (auto& src : p.sources) { src.name = localiseFactoryText (src.name); src.meta.provenance = localiseFactoryText (src.meta.provenance); }
         return out;
     }();
     return v;
@@ -211,16 +237,36 @@ bool Library::isDefaultPanel (const juce::String& id)
     return id == "mine" || id == "rnb-intimate" || id == "afro-melodic" || id == "rap-dense" || id == "pop-produced";
 }
 
+namespace
+{
+// starting panels: id (stored, never translated) and their name in English, French, Spanish
+struct DefaultName { const char* id; const char* names[3]; };
+const DefaultName kDefaultNames[] {
+    { "mine",         { "My reference", "Ma r\xc3\xa9" "f\xc3\xa9rence", "Mi referencia" } },
+    { "rnb-intimate", { "R&B \xc2\xb7 Intimate lead", "R&B \xc2\xb7 Lead intime", "R&B \xc2\xb7 Lead \xc3\xadntima" } },
+    { "afro-melodic", { "Afro \xc2\xb7 Melodic lead", "Afro \xc2\xb7 Lead m\xc3\xa9lodique", "Afro \xc2\xb7 Lead mel\xc3\xb3" "dica" } },
+    { "rap-dense",    { "Rap \xc2\xb7 Dense lead", "Rap \xc2\xb7 Lead dense", "Rap \xc2\xb7 Lead densa" } },
+    { "pop-produced", { "Pop \xc2\xb7 Produced lead", "Pop \xc2\xb7 Lead produite", "Pop \xc2\xb7 Lead producida" } },
+};
+
+const DefaultName* defaultName (const juce::String& id)
+{
+    for (auto& d : kDefaultNames) if (id == d.id) return &d;
+    return nullptr;
+}
+
+juce::String localName (const DefaultName& d) { return swell::tr (d.names[0], d.names[1], d.names[2]); }
+}
+
 std::vector<Panel> Library::defaultPanels()
 {
-    auto u = [] (const char* s) { return juce::String::fromUTF8 (s); };
-    std::vector<Panel> v (5);
-    v[0].id = "mine";           v[0].name = u ("Ma r\xc3\xa9" "f\xc3\xa9rence");
-    v[1].id = "rnb-intimate";   v[1].name = u ("R&B \xc2\xb7 Lead intime");
-    v[2].id = "afro-melodic";   v[2].name = u ("Afro \xc2\xb7 Lead m\xc3\xa9lodique");
-    v[3].id = "rap-dense";      v[3].name = u ("Rap \xc2\xb7 Lead dense");
-    v[4].id = "pop-produced";   v[4].name = u ("Pop \xc2\xb7 Lead produite");
-    for (auto& p : v) addFactory (p, {});
+    std::vector<Panel> v;
+    for (auto& d : kDefaultNames)
+    {
+        Panel p; p.id = d.id; p.name = localName (d);
+        addFactory (p, {});
+        v.push_back (p);
+    }
     return v;
 }
 
@@ -261,6 +307,11 @@ void Library::fromTree (const juce::ValueTree& t)
     hiddenFactory.removeEmptyStrings();
     std::vector<Panel> loaded;
     for (auto c : t) if (c.hasType (tPanel)) { auto p = panelFromTree (c); if (p.id.isNotEmpty()) loaded.push_back (p); }
+    // a starting panel still carrying one of its built-in names follows the interface language; a name the user chose stays
+    for (auto& p : loaded)
+        if (auto* d = defaultName (p.id))
+            for (auto* n : d->names)
+                if (p.name == juce::String::fromUTF8 (n)) { p.name = localName (*d); break; }
     // the five default panels always exist, in front
     for (auto& d : defaultPanels())
         if (std::none_of (loaded.begin(), loaded.end(), [&] (const Panel& p) { return p.id == d.id; })) loaded.push_back (d);
@@ -281,6 +332,24 @@ bool Library::save (const juce::File& f) const
     f.getParentDirectory().createDirectory();
     if (auto xml = toTree().createXml()) return xml->writeTo (f);
     return false;
+}
+
+juce::String errorText (const juce::String& stored)
+{
+    // errors are stored as first written (in French); shown in the interface language
+    struct Err { const char* fr; const char* en; const char* es; };
+    static const Err errs[] {
+        { "Format non lu (WAV ou AIFF attendu)", "Unreadable format (WAV or AIFF expected)", "Formato no legible (se espera WAV o AIFF)" },
+        { "Fichier trop court (moins de 2 s)", "File too short (under 2 s)", "Archivo demasiado corto (menos de 2 s)" },
+        { "Trop peu de voix chant\xc3\xa9" "e ou rapp\xc3\xa9" "e d\xc3\xa9tect\xc3\xa9" "e", "Too little sung or rapped voice detected", "Se detect\xc3\xb3 muy poca voz cantada o rapeada" },
+        { "Fichier introuvable", "File not found", "Archivo no encontrado" },
+        { "Mesure impossible", "Measurement failed", "Medici\xc3\xb3n imposible" },
+        { "cancelled", "Cancelled", "Cancelado" },
+    };
+    for (auto& e : errs)
+        if (stored == juce::String::fromUTF8 (e.fr))
+            return swell::tr (e.en, e.fr, e.es);
+    return stored;
 }
 
 juce::String newId() { return juce::Uuid().toString().substring (0, 12); }

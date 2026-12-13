@@ -375,7 +375,7 @@ int main (int argc, char** argv)
         auto vS = judged (vars[7].b, ranges);
         check (vS.rows[vc::rowSat].dev - v0.rows[vc::rowSat].dev > 0.5f, "soft saturation: SAT cursor towards grain (" + rowsText (vS) + ")");
         auto vX = judged (vars[8].b, ranges);
-        check (vX.advice.contains (juce::String::fromUTF8 ("\xc3\xa9" "cr\xc3\xaa" "t")), "clipping: the advice names the clipped tops (" + vX.advice + ")");
+        check (vX.advice.contains (juce::String::fromUTF8 ("\xc3\xa9" "cr\xc3\xaa" "t")) || vX.advice.containsIgnoreCase ("clipped") || vX.advice.containsIgnoreCase ("recortad"), "clipping: the advice names the clipped tops (" + vX.advice + ")");
 
         // FL test scripted: a 16 s chorus looped 3 times, treble shelf +6 dB, reference = the whole take
         const int a0 = (int) (20 * SR), len = (int) (16 * SR);

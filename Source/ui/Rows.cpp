@@ -1,4 +1,5 @@
 #include "Rows.h"
+#include "SwellLang.h"
 
 namespace vcui
 {
@@ -42,7 +43,7 @@ void drawTrack (juce::Graphics& g, juce::Rectangle<float> a, const vc::RowView& 
     g.fillRoundedRectangle (lx, cy - 7.f, std::max (4.f, hx - lx), 14.f, 7.f);
     g.setColour (juce::Colours::white.withAlpha (.42f));
     g.drawVerticalLine (juce::roundToInt (toX (0.f)), cy - 9.f, cy + 9.f);
-    text1 (g, utf8 ("R\xc3\x89" "F."), { toX (0.f) - 30.f, cy + 11.f, 60.f, 15.f }, labelFont (labelSize - 1.f), textFaint);
+    text1 (g, swell::tr ("REF.", "RÉF.", "REF."), { toX (0.f) - 30.f, cy + 11.f, 60.f, 15.f }, labelFont (labelSize - 1.f), textFaint);
 
     if (! v.ready) return;
     const float x = toX (v.dev);
@@ -101,7 +102,7 @@ void RowComponent::paint (juce::Graphics& g)
     {
         vc::RowView empty; empty.span = view.span;
         drawTrack (g, track, empty, paused, left, right);
-        text1 (g, utf8 ("Ajouter une r\xc3\xa9" "f\xc3\xa9rence"), { track.getX(), 2.f, track.getWidth(), 22.f }, font (12.5f), textFaint);
+        text1 (g, swell::tr ("Add a reference", "Ajouter une référence", "Añade una referencia"), { track.getX(), 2.f, track.getWidth(), 22.f }, font (12.5f), textFaint);
     }
     else drawTrack (g, track, view, paused, left, right);
 

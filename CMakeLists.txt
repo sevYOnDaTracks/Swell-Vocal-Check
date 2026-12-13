@@ -1,6 +1,10 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(SwellVocalCheck VERSION 0.1.0 LANGUAGES C CXX)
+project(SwellVocalCheck VERSION 0.2.0 LANGUAGES C CXX)
+
+# Windows: MSVC runtime linked statically (no VCRUNTIME140 / MSVCP140 DLL needed on the user's PC).
+# Set before JUCE and Monocypher are added, so every target inherits it (policy CMP0091 is NEW with CMake >= 3.15).
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -78,6 +82,9 @@ target_sources(SwellVocalCheck PRIVATE ${SWELL_ENGINE_SOURCES} ${SWELL_APP_SOURC
 target_include_directories(SwellVocalCheck PRIVATE Source)
 target_compile_definitions(SwellVocalCheck PUBLIC
     JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0 JUCE_DISPLAY_SPLASH_SCREEN=0)
+if(MSVC)
+    target_compile_options(SwellVocalCheck PRIVATE /utf-8)   # UTF-8 interface texts (SwellLang.h)
+endif()
 target_link_libraries(SwellVocalCheck
     PRIVATE SwellVocalCheckAssets monocypher juce::juce_cryptography juce::juce_audio_utils juce::juce_audio_formats juce::juce_dsp
     PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_lto_flags juce::juce_recommended_warning_flags)
@@ -109,6 +116,12 @@ if(SWELL_BUILD_TESTS)
     target_compile_definitions(SwellVocalCheckRefTool PRIVATE ${SWELL_TEST_DEFS})
     target_link_libraries(SwellVocalCheckRefTool PRIVATE juce::juce_audio_formats juce::juce_dsp juce::juce_data_structures
         PUBLIC juce::juce_recommended_config_flags)
+
+    if(MSVC)
+        foreach(t SwellVocalCheckTests SwellVocalCheckUISnapshot SwellVocalCheckRefTool)
+            target_compile_options(${t} PRIVATE /utf-8)
+        endforeach()
+    endif()
 
     if(APPLE)
         # built VST3 + AU binaries in a host: bit-exact pass-through, state recall

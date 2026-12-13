@@ -79,6 +79,9 @@ public:
 // progress(0..1) returning false cancels. Runs on a background thread.
 Summary analyseFile (const juce::File&, const std::function<bool (float)>& progress, juce::String& error);
 
+// A source error as shown to the user: errors are stored in French and displayed in the interface language.
+juce::String errorText (const juce::String& storedError);
+
 juce::String newId();
 bool isSupportedAudioFile (const juce::File&);
 }
