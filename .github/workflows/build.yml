@@ -19,6 +19,19 @@ jobs:
         if: runner.os == 'macOS'
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release '-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64' -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 -DSWELL_COPY_AFTER_BUILD=OFF -DSWELL_BUILD_TESTS=OFF
       - run: cmake --build build --config Release --parallel 3
+      - name: Check static MSVC runtime (no VCRUNTIME/MSVCP dependency)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
+          $dumpbin = (Get-ChildItem "$vs\VC\Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe" | Select-Object -First 1).FullName
+          $bins = @(Get-ChildItem build -Recurse -File -Include *.vst3,*.exe | Where-Object { $_.FullName -match '_artefacts' -and ($_.Extension -eq '.exe' -or $_.FullName -match 'x86_64-win') })
+          if ($bins.Count -eq 0) { throw "No built plugin binary found" }
+          foreach ($b in $bins) {
+            $deps = & $dumpbin /dependents $b.FullName
+            Write-Output "== $($b.FullName)"; $deps | Select-String '\.dll' | Write-Output
+            if ($deps -match 'VCRUNTIME|MSVCP|api-ms-win-crt') { throw "$($b.Name) depends on the MSVC runtime DLLs" }
+          }
       # The offline tests need local recordings: they run on the development Mac, not here.
       - name: Package macOS bundles with executable permissions
         if: runner.os == 'macOS'

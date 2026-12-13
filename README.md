@@ -1,4 +1,4 @@
-# Swell Vocal Check 0.1.0
+# Swell Vocal Check 0.2.0
 
 Plugin d'analyse de voix lead en temps réel, à placer en dernier sur la chaîne voix. Il compare ta voix traitée à une référence (ta propre lead mixée, ou un panel de leads du même style) sur quatre lignes : **EQ** (couleur), **DYN** (dynamique), **S** (sibilance) et **SAT** (saturation / écrêtage). L'audio ressort identique au bit près.
 

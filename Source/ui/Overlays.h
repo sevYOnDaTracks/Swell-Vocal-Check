@@ -4,6 +4,7 @@
 #pragma once
 #include "Rows.h"
 #include "PluginProcessor.h"
+#include "SwellLang.h"
 
 namespace vcui
 {
@@ -16,7 +17,7 @@ public:
     bool keyPressed (const juce::KeyPress&) override;
     void resized() override;
 protected:
-    juce::TextButton close { utf8 ("Fermer") };
+    juce::TextButton close { swell::tr ("Close", "Fermer", "Cerrar") };
 };
 
 class DetailsPanel final : public OverlayBase
@@ -55,9 +56,12 @@ private:
     juce::ListBox list { "Sources", this };
     juce::TextEditor genre, intent, artist, year, provenance;
     juce::ComboBox origin;
-    juce::TextButton reverb { "Reverb" }, delay { "Delay" }, doubles { "Doublages" };
-    juce::TextButton add { utf8 ("Ajouter des fichiers\xe2\x80\xa6") }, remove { "Retirer" }, newPanel { utf8 ("Nouveau panel\xe2\x80\xa6") },
-                     rename { utf8 ("Renommer\xe2\x80\xa6") }, deletePanel { utf8 ("Supprimer le panel") };
+    juce::TextButton reverb { "Reverb" }, delay { "Delay" }, doubles { swell::tr ("Doubles", "Doublages", "Dobles") };
+    juce::TextButton add { swell::tr ("Add files…", "Ajouter des fichiers…", "Añadir archivos…") },
+                     remove { swell::tr ("Remove", "Retirer", "Quitar") },
+                     newPanel { swell::tr ("New panel…", "Nouveau panel…", "Nuevo panel…") },
+                     rename { swell::tr ("Rename…", "Renommer…", "Renombrar…") },
+                     deletePanel { swell::tr ("Delete panel", "Supprimer le panel", "Eliminar panel") };
     std::unique_ptr<juce::FileChooser> chooser;
     juce::String formSource;
     bool loading = false;
